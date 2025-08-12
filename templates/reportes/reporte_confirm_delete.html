@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Reporte{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Eliminar Reporte</h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <p>¿Está seguro que desea eliminar el reporte para la muestra <strong>{{ reporte.muestra.codigo }}</strong>?</p>
+            
+            <div class="alert alert-danger">
+                <strong>Advertencia:</strong> Esta acción no se puede deshacer.
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'reportes:detail' reporte.id %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

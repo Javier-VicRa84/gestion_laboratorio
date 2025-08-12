@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Clientes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Lista de Clientes</h1>
+    
+    <div class="mb-3">
+        <a href="{% url 'clientes:create' %}" class="btn btn-primary">Nuevo Cliente</a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Razón Social / Nombre</th>
+                        <th>CUIT / DNI</th>
+                        <th>Localidad</th>
+                        <th>Contacto</th>
+                        <th>Total Muestras</th>
+                        <th>Último Análisis</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td>{{ cliente.razon_social }}</td>
+                        <td>{{ cliente.cuit_dni }}</td>
+                        <td>{{ cliente.localidad }}</td>
+                        <td>{{ cliente.persona_contacto }}</td>
+                        <td>{{ cliente.total_muestras }}</td>
+                        <td>
+                            {% if cliente.ultimo_analisis %}
+                                {{ cliente.ultimo_analisis|date:"d/m/Y" }}
+                            {% else %}
+                                No hay análisis
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'clientes:detail' cliente.id %}" class="btn btn-sm btn-info">Ver</a>
+                            <a href="{% url 'clientes:update' cliente.id %}" class="btn btn-sm btn-warning">Editar</a>
+                            <a href="{% url 'clientes:delete' cliente.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">No hay clientes registrados</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

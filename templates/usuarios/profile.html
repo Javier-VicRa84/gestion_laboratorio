@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Mi Perfil</h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Usuario:</strong> {{ usuario.username }}</p>
+                    <p><strong>Nombre completo:</strong> {{ usuario.get_full_name|default:"No especificado" }}</p>
+                    <p><strong>Email:</strong> {{ usuario.email|default:"No especificado" }}</p>
+                    <p><strong>Rol:</strong> {{ usuario.get_rol_display }}</p>
+                    {% if usuario.telefono %}
+                    <p><strong>Teléfono:</strong> {{ usuario.telefono }}</p>
+                    {% endif %}
+                    {% if usuario.departamento %}
+                    <p><strong>Departamento:</strong> {{ usuario.departamento }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Fecha de registro:</strong> {{ usuario.date_joined|date:"d/m/Y H:i" }}</p>
+                    <p><strong>Último inicio de sesión:</strong> {{ usuario.last_login|date:"d/m/Y H:i" }}</p>
+                    <p><strong>Estado:</strong> 
+                        {% if usuario.is_active %}
+                            <span class="badge bg-success">Activo</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactivo</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Staff:</strong> 
+                        {% if usuario.is_staff %}
+                            <span class="badge bg-info">Sí</span>
+                        {% else %}
+                            <span class="badge bg-secondary">No</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <a href="/admin/password_change/" class="btn btn-primary">Cambiar Contraseña</a>
+                <a href="/admin/logout/" class="btn btn-secondary">Cerrar Sesión</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

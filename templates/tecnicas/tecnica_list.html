@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Técnicas Analíticas{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Lista de Técnicas Analíticas</h1>
+    
+    <div class="mb-3">
+        <a href="{% url 'tecnicas:create' %}" class="btn btn-primary">Nueva Técnica</a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Parámetro</th>
+                        <th>Método</th>
+                        <th>Categoría</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tecnica in tecnicas %}
+                    <tr>
+                        <td>{{ tecnica.nombre_parametro }}</td>
+                        <td>{{ tecnica.metodo }}</td>
+                        <td>{{ tecnica.categoria.nombre }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if tecnica.estado == 'activa' %}bg-success
+                                {% else %}bg-secondary
+                                {% endif %}">
+                                {{ tecnica.get_estado_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'tecnicas:detail' tecnica.id %}" class="btn btn-sm btn-info">Ver</a>
+                            <a href="{% url 'tecnicas:update' tecnica.id %}" class="btn btn-sm btn-warning">Editar</a>
+                            <a href="{% url 'tecnicas:delete' tecnica.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No hay técnicas registradas</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

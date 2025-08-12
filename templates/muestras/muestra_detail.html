@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle de Muestra{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Detalle de Muestra</h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">{{ muestra.codigo }}</h5>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Cliente:</strong> {{ muestra.cliente.razon_social }}</p>
+                    <p><strong>Tipo:</strong> {{ muestra.get_tipo_display }}</p>
+                    <p><strong>Descripción:</strong> {{ muestra.descripcion }}</p>
+                    <p><strong>Fecha de Ingreso:</strong> {{ muestra.fecha_ingreso|date:"d/m/Y H:i" }}</p>
+                    <p><strong>Fecha Estimada de Entrega:</strong> {{ muestra.fecha_estimada_entrega|date:"d/m/Y" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Estado:</strong> 
+                        <span class="badge 
+                            {% if muestra.estado == 'pendiente' %}bg-warning
+                            {% elif muestra.estado == 'procesando' %}bg-info
+                            {% elif muestra.estado == 'terminado' %}bg-success
+                            {% elif muestra.estado == 'validado' %}bg-primary
+                            {% endif %}">
+                            {{ muestra.get_estado_display }}
+                        </span>
+                    </p>
+                    <p><strong>Responsable Técnico:</strong> {{ muestra.responsable_tecnico.username }}</p>
+                    <p><strong>Observaciones:</strong> {{ muestra.observaciones|default:"No hay observaciones" }}</p>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <a href="{% url 'muestras:list' %}" class="btn btn-secondary">Volver a la lista</a>
+                <a href="{% url 'muestras:update' muestra.id %}" class="btn btn-warning">Editar</a>
+                <a href="{% url 'muestras:delete' muestra.id %}" class="btn btn-danger">Eliminar</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Análisis Solicitados -->
+    <div class="card mt-4">
+        <div class="card-body">
+            <h5 class="card-title">Análisis Solicitados</h5>
+            
+            {% if muestra.analisis_solicitados.all %}
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Parámetro</th>
+                        <th>Método</th>
+                        <th>Categoría</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for analisis in muestra.analisis_solicitados.all %}
+                    <tr>
+                        <td>{{ analisis.tecnica.nombre_parametro }}</td>
+                        <td>{{ analisis.tecnica.metodo }}</td>
+                        <td>{{ analisis.tecnica.categoria.nombre }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No hay análisis solicitados</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Muestras{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Lista de Muestras</h1>
+    
+    <div class="mb-3">
+        <a href="{% url 'muestras:create' %}" class="btn btn-primary">Nueva Muestra</a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Cliente</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Fecha Ingreso</th>
+                        <th>Fecha Estimada</th>
+                        <th>Estado</th>
+                        <th>Responsable</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for muestra in muestras %}
+                    <tr>
+                        <td>{{ muestra.codigo }}</td>
+                        <td>{{ muestra.cliente.razon_social }}</td>
+                        <td>{{ muestra.get_tipo_display }}</td>
+                        <td>{{ muestra.descripcion|truncatewords:10 }}</td>
+                        <td>{{ muestra.fecha_ingreso|date:"d/m/Y" }}</td>
+                        <td>{{ muestra.fecha_estimada_entrega|date:"d/m/Y" }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if muestra.estado == 'pendiente' %}bg-warning
+                                {% elif muestra.estado == 'procesando' %}bg-info
+                                {% elif muestra.estado == 'terminado' %}bg-success
+                                {% elif muestra.estado == 'validado' %}bg-primary
+                                {% endif %}">
+                                {{ muestra.get_estado_display }}
+                            </span>
+                        </td>
+                        <td>{{ muestra.responsable_tecnico.username }}</td>
+                        <td>
+                            <a href="{% url 'muestras:detail' muestra.id %}" class="btn btn-sm btn-info">Ver</a>
+                            <a href="{% url 'muestras:update' muestra.id %}" class="btn btn-sm btn-warning">Editar</a>
+                            <a href="{% url 'muestras:delete' muestra.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center">No hay muestras registradas</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

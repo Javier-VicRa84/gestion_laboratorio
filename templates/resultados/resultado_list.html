@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Resultados{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Lista de Resultados</h1>
+    
+    <div class="mb-3">
+        <a href="{% url 'resultados:create' %}" class="btn btn-primary">Nuevo Resultado</a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Muestra</th>
+                        <th>Cliente</th>
+                        <th>Parámetro</th>
+                        <th>Estado</th>
+                        <th>Analista</th>
+                        <th>Fecha</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resultado in resultados %}
+                    <tr>
+                        <td>{{ resultado.muestra.codigo }}</td>
+                        <td>{{ resultado.muestra.cliente.razon_social }}</td>
+                        <td>{{ resultado.tecnica.nombre_parametro }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if resultado.estado == 'pendiente' %}bg-warning
+                                {% elif resultado.estado == 'procesando' %}bg-info
+                                {% elif resultado.estado == 'validado' %}bg-success
+                                {% elif resultado.estado == 'rechazado' %}bg-danger
+                                {% endif %}">
+                                {{ resultado.get_estado_display }}
+                            </span>
+                        </td>
+                        <td>{{ resultado.analista.username }}</td>
+                        <td>{{ resultado.fecha_registro|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'resultados:detail' resultado.id %}" class="btn btn-sm btn-info">Ver</a>
+                            <a href="{% url 'resultados:update' resultado.id %}" class="btn btn-sm btn-warning">Editar</a>
+                            <a href="{% url 'resultados:delete' resultado.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">No hay resultados registrados</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

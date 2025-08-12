@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Reportes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Lista de Reportes</h1>
+    
+    <div class="mb-3">
+        <a href="{% url 'reportes:create' %}" class="btn btn-primary">Nuevo Reporte</a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Muestra</th>
+                        <th>Cliente</th>
+                        <th>Fecha Emisión</th>
+                        <th>Responsable</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reporte in reportes %}
+                    <tr>
+                        <td>{{ reporte.muestra.codigo }}</td>
+                        <td>{{ reporte.muestra.cliente.razon_social }}</td>
+                        <td>{{ reporte.fecha_emision|date:"d/m/Y H:i" }}</td>
+                        <td>{{ reporte.responsable.username }}</td>
+                        <td>
+                            <a href="{% url 'reportes:detail' reporte.id %}" class="btn btn-sm btn-info">Ver</a>
+                            {% if reporte.archivo_pdf %}
+                            <a href="{% url 'reportes:descargar' reporte.id %}" class="btn btn-sm btn-success">Descargar</a>
+                            {% endif %}
+                            <a href="{% url 'reportes:delete' reporte.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No hay reportes generados</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.id %}Editar Muestra{% else %}Nueva Muestra{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>{% if form.instance.id %}Editar Muestra{% else %}Nueva Muestra{% endif %}</h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="{{ form.cliente.id_for_label }}" class="form-label">Cliente</label>
+                            {{ form.cliente }}
+                            {% if form.cliente.errors %}
+                            <div class="text-danger">
+                                {{ form.cliente.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.tipo.id_for_label }}" class="form-label">Tipo de Muestra</label>
+                            {{ form.tipo }}
+                            {% if form.tipo.errors %}
+                            <div class="text-danger">
+                                {{ form.tipo.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.descripcion.id_for_label }}" class="form-label">Descripción</label>
+                            {{ form.descripcion }}
+                            {% if form.descripcion.errors %}
+                            <div class="text-danger">
+                                {{ form.descripcion.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="{{ form.fecha_estimada_entrega.id_for_label }}" class="form-label">Fecha Estimada de Entrega</label>
+                            {{ form.fecha_estimada_entrega }}
+                            {% if form.fecha_estimada_entrega.errors %}
+                            <div class="text-danger">
+                                {{ form.fecha_estimada_entrega.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.responsable_tecnico.id_for_label }}" class="form-label">Responsable Técnico</label>
+                            {{ form.responsable_tecnico }}
+                            {% if form.responsable_tecnico.errors %}
+                            <div class="text-danger">
+                                {{ form.responsable_tecnico.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.estado.id_for_label }}" class="form-label">Estado</label>
+                            {{ form.estado }}
+                            {% if form.estado.errors %}
+                            <div class="text-danger">
+                                {{ form.estado.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="{{ form.observaciones.id_for_label }}" class="form-label">Observaciones</label>
+                    {{ form.observaciones }}
+                    {% if form.observaciones.errors %}
+                    <div class="text-danger">
+                        {{ form.observaciones.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Análisis Solicitados -->
+                <div class="card mt-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Análisis Solicitados</h5>
+                        <button type="button" class="btn btn-sm btn-success" id="add-analisis">Agregar Análisis</button>
+                    </div>
+                    <div class="card-body">
+                        {{ analisis.management_form }}
+                        <div id="analisis-formset">
+                            {% for form in analisis %}
+                            <div class="analisis-form mb-3 border p-3 rounded">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="mb-3">
+                                            <label class="form-label">Técnica Analítica</label>
+                                            {{ form.tecnica }}
+                                            {% if form.tecnica.errors %}
+                                            <div class="text-danger">{{ form.tecnica.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% if form.DELETE %}
+                                <div class="form-check">
+                                    {{ form.DELETE }}
+                                    <label class="form-check-label" for="{{ form.DELETE.id_for_label }}">
+                                        Eliminar
+                                    </label>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'muestras:list' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const addAnalisisBtn = document.getElementById('add-analisis');
+        const analisisFormset = document.getElementById('analisis-formset');
+        const totalForms = document.getElementById('id_analisis-TOTAL_FORMS');
+        
+        addAnalisisBtn.addEventListener('click', function() {
+            let formIdx = parseInt(totalForms.value);
+            let newForm = analisisFormset.children[0].cloneNode(true);
+            
+            // Actualizar los índices de los campos
+            newForm.innerHTML = newForm.innerHTML.replace(/analisis-\d+/g, `analisis-${formIdx}`);
+            newForm.innerHTML = newForm.innerHTML.replace(/id_analisis_\d_/g, `id_analisis_${formIdx}_`);
+            
+            // Limpiar los valores
+            const selects = newForm.querySelectorAll('select');
+            selects.forEach(select => {
+                select.selectedIndex = 0;
+            });
+            
+            analisisFormset.appendChild(newForm);
+            totalForms.value = formIdx + 1;
+        });
+    });
+</script>
+{% endblock %}

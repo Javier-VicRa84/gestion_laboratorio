@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.id %}Editar Técnica{% else %}Nueva Técnica{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>{% if form.instance.id %}Editar Técnica{% else %}Nueva Técnica{% endif %}</h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="{{ form.nombre_parametro.id_for_label }}" class="form-label">Nombre del Parámetro</label>
+                            {{ form.nombre_parametro }}
+                            {% if form.nombre_parametro.errors %}
+                            <div class="text-danger">
+                                {{ form.nombre_parametro.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.metodo.id_for_label }}" class="form-label">Método</label>
+                            {{ form.metodo }}
+                            {% if form.metodo.errors %}
+                            <div class="text-danger">
+                                {{ form.metodo.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="{{ form.categoria.id_for_label }}" class="form-label">Categoría</label>
+                            {{ form.categoria }}
+                            {% if form.categoria.errors %}
+                            <div class="text-danger">
+                                {{ form.categoria.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.estado.id_for_label }}" class="form-label">Estado</label>
+                            {{ form.estado }}
+                            {% if form.estado.errors %}
+                            <div class="text-danger">
+                                {{ form.estado.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="{{ form.formula.id_for_label }}" class="form-label">Fórmula</label>
+                    {{ form.formula }}
+                    {% if form.formula.errors %}
+                    <div class="text-danger">
+                        {{ form.formula.errors }}
+                    </div>
+                    {% endif %}
+                    <div class="form-text">Use {var1}, {var2} para variables en la fórmula.</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="{{ form.referencias.id_for_label }}" class="form-label">Referencias</label>
+                    {{ form.referencias }}
+                    {% if form.referencias.errors %}
+                    <div class="text-danger">
+                        {{ form.referencias.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'tecnicas:list' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

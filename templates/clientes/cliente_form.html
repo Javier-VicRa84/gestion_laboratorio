@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.id %}Editar Cliente{% else %}Nuevo Cliente{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>{% if form.instance.id %}Editar Cliente{% else %}Nuevo Cliente{% endif %}</h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="{{ form.tipo.id_for_label }}" class="form-label">Tipo</label>
+                            {{ form.tipo }}
+                            {% if form.tipo.errors %}
+                            <div class="text-danger">
+                                {{ form.tipo.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.razon_social.id_for_label }}" class="form-label">Razón Social / Nombre completo</label>
+                            {{ form.razon_social }}
+                            {% if form.razon_social.errors %}
+                            <div class="text-danger">
+                                {{ form.razon_social.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.cuit_dni.id_for_label }}" class="form-label">CUIT / DNI</label>
+                            {{ form.cuit_dni }}
+                            {% if form.cuit_dni.errors %}
+                            <div class="text-danger">
+                                {{ form.cuit_dni.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.direccion.id_for_label }}" class="form-label">Dirección</label>
+                            {{ form.direccion }}
+                            {% if form.direccion.errors %}
+                            <div class="text-danger">
+                                {{ form.direccion.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="{{ form.localidad.id_for_label }}" class="form-label">Localidad</label>
+                            {{ form.localidad }}
+                            {% if form.localidad.errors %}
+                            <div class="text-danger">
+                                {{ form.localidad.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.provincia.id_for_label }}" class="form-label">Provincia</label>
+                            {{ form.provincia }}
+                            {% if form.provincia.errors %}
+                            <div class="text-danger">
+                                {{ form.provincia.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.telefono.id_for_label }}" class="form-label">Teléfono</label>
+                            {{ form.telefono }}
+                            {% if form.telefono.errors %}
+                            <div class="text-danger">
+                                {{ form.telefono.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                            <div class="text-danger">
+                                {{ form.email.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="{{ form.persona_contacto.id_for_label }}" class="form-label">Persona de Contacto</label>
+                            {{ form.persona_contacto }}
+                            {% if form.persona_contacto.errors %}
+                            <div class="text-danger">
+                                {{ form.persona_contacto.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="{{ form.observaciones.id_for_label }}" class="form-label">Observaciones</label>
+                    {{ form.observaciones }}
+                    {% if form.observaciones.errors %}
+                    <div class="text-danger">
+                        {{ form.observaciones.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Contactos Técnicos -->
+                <div class="card mt-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Contactos Técnicos</h5>
+                        <button type="button" class="btn btn-sm btn-success" id="add-contacto">Agregar Contacto</button>
+                    </div>
+                    <div class="card-body">
+                        {{ contactos.management_form }}
+                        <div id="contactos-formset">
+                            {% for form in contactos %}
+                            <div class="contacto-form mb-3 border p-3 rounded">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Nombre Completo</label>
+                                            {{ form.nombre_completo }}
+                                            {% if form.nombre_completo.errors %}
+                                            <div class="text-danger">{{ form.nombre_completo.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Cargo</label>
+                                            {{ form.cargo }}
+                                            {% if form.cargo.errors %}
+                                            <div class="text-danger">{{ form.cargo.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label">Teléfono</label>
+                                            {{ form.telefono }}
+                                            {% if form.telefono.errors %}
+                                            <div class="text-danger">{{ form.telefono.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label">Celular</label>
+                                            {{ form.celular }}
+                                            {% if form.celular.errors %}
+                                            <div class="text-danger">{{ form.celular.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label">Email</label>
+                                            {{ form.email }}
+                                            {% if form.email.errors %}
+                                            <div class="text-danger">{{ form.email.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-check">
+                                    {{ form.es_principal }}
+                                    <label class="form-check-label" for="{{ form.es_principal.id_for_label }}">
+                                        Contacto Principal
+                                    </label>
+                                </div>
+                                {% if form.DELETE %}
+                                <div class="form-check mt-2">
+                                    {{ form.DELETE }}
+                                    <label class="form-check-label" for="{{ form.DELETE.id_for_label }}">
+                                        Eliminar
+                                    </label>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'clientes:list' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const addContactoBtn = document.getElementById('add-contacto');
+        const contactosFormset = document.getElementById('contactos-formset');
+        const totalForms = document.getElementById('id_contactos-TOTAL_FORMS');
+        
+        addContactoBtn.addEventListener('click', function() {
+            let formIdx = parseInt(totalForms.value);
+            let newForm = contactosFormset.children[0].cloneNode(true);
+            
+            // Actualizar los índices de los campos
+            newForm.innerHTML = newForm.innerHTML.replace(/contactos-\d+/g, `contactos-${formIdx}`);
+            newForm.innerHTML = newForm.innerHTML.replace(/id_contactos_\d_/g, `id_contactos_${formIdx}_`);
+            
+            // Limpiar los valores
+            const inputs = newForm.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                if (input.type !== 'checkbox') {
+                    input.value = '';
+                } else {
+                    input.checked = false;
+                }
+            });
+            
+            contactosFormset.appendChild(newForm);
+            totalForms.value = formIdx + 1;
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+<!-- Contactos Técnicos -->
+<div class="card mt-4">
+    <div class="card-body">
+        <h5 class="card-title">Contactos Técnicos</h5>
+        
+        {% if cliente.contactos.all %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Cargo</th>
+                    <th>Teléfono</th>
+                    <th>Celular</th>
+                    <th>Email</th>
+                    <th>Principal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for contacto in cliente.contactos.all %}
+                <tr>
+                    <td>{{ contacto.nombre_completo }}</td>
+                    <td>{{ contacto.cargo|default:"No especificado" }}</td>
+                    <td>{{ contacto.telefono|default:"No especificado" }}</td>
+                    <td>{{ contacto.celular|default:"No especificado" }}</td>
+                    <td>{{ contacto.email }}</td>
+                    <td>
+                        {% if contacto.es_principal %}
+                            <span class="badge bg-success">Sí</span>
+                        {% else %}
+                            <span class="badge bg-secondary">No</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No hay contactos técnicos registrados</p>
+        {% endif %}
+    </div>
+</div>

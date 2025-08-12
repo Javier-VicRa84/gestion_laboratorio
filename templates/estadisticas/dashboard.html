@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+
+{% block title %}Estadísticas y KPIs{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4">Estadísticas y KPIs</h1>
+    
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="fecha_desde" class="form-label">Fecha Desde</label>
+                    <input type="date" class="form-control" id="fecha_desde" name="fecha_desde" value="{{ fecha_desde }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="fecha_hasta" class="form-label">Fecha Hasta</label>
+                    <input type="date" class="form-control" id="fecha_hasta" name="fecha_hasta" value="{{ fecha_hasta }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="cliente" class="form-label">Cliente</label>
+                    <select class="form-select" id="cliente" name="cliente">
+                        <option value="">Todos los clientes</option>
+                        {% for cliente in clientes %}
+                        <option value="{{ cliente.id }}" {% if cliente.id == cliente_id %}selected{% endif %}>
+                            {{ cliente.razon_social }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="tecnica" class="form-label">Técnica</label>
+                    <select class="form-select" id="tecnica" name="tecnica">
+                        <option value="">Todas las técnicas</option>
+                        {% for tecnica in tecnicas %}
+                        <option value="{{ tecnica.id }}" {% if tecnica.id == tecnica_id %}selected{% endif %}>
+                            {{ tecnica.nombre_parametro }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Aplicar Filtros</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- KPIs Principales -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-white-50">Total Clientes</div>
+                            <div class="h2 mb-0">{{ total_clientes }}</div>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-people fs-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-white-50">Muestras Procesadas</div>
+                            <div class="h2 mb-0">{{ total_muestras }}</div>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-vial fs-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-info text-white mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-white-50">Reportes Generados</div>
+                            <div class="h2 mb-0">{{ total_reportes }}</div>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-file-earmark-text fs-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-white mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-white-50">Técnicas Activas</div>
+                            <div class="h2 mb-0">{{ tecnicas_solicitadas|length }}</div>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-gear fs-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Gráficos -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Muestras por Tipo</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="muestrasPorTipoChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Resultados por Estado</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="resultadosPorEstadoChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Técnicas Más Solicitadas</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="tecnicasSolicitadasChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Clientes Más Activos</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="clientesActivosChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabla de Tiempos de Entrega -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Tiempos Promedio de Entrega por Cliente</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Días Promedio de Entrega</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in tiempos_entrega %}
+                        <tr>
+                            <td>{{ item.cliente__razon_social }}</td>
+                            <td>{{ item.dias_entrega|floatformat:1 }} días</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center">No hay datos disponibles</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Gráfico de Muestras por Tipo
+    const muestrasPorTipoCtx = document.getElementById('muestrasPorTipoChart').getContext('2d');
+    new Chart(muestrasPorTipoCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for item in muestras_por_tipo %}'{{ item.tipo }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Cantidad de Muestras',
+                data: [{% for item in muestras_por_tipo %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(54, 162, 235, 0.8)',
+                    'rgba(255, 206, 86, 0.8)',
+                    'rgba(75, 192, 192, 0.8)',
+                    'rgba(153, 102, 255, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    // Gráfico de Resultados por Estado
+    const resultadosPorEstadoCtx = document.getElementById('resultadosPorEstadoChart').getContext('2d');
+    new Chart(resultadosPorEstadoCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for item in resultados_por_estado %}'{{ item.estado }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                data: [{% for item in resultados_por_estado %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(54, 162, 235, 0.8)',
+                    'rgba(255, 206, 86, 0.8)',
+                    'rgba(75, 192, 192, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+    
+    // Gráfico de Técnicas Más Solicitadas
+    const tecnicasSolicitadasCtx = document.getElementById('tecnicasSolicitadasChart').getContext('2d');
+    new Chart(tecnicasSolicitadasCtx, {
+        type: 'horizontalBar',
+        data: {
+            labels: [{% for item in tecnicas_solicitadas %}'{{ item.nombre_parametro }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Cantidad de Solicitudes',
+                data: [{% for item in tecnicas_solicitadas %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+    
+    // Gráfico de Clientes Más Activos
+    const clientesActivosCtx = document.getElementById('clientesActivosChart').getContext('2d');
+    new Chart(clientesActivosCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for item in clientes_activos %}'{{ item.razon_social }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Muestras Procesadas',
+                data: [{% for item in clientes_activos %}{{ item.num_muestras }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: 'rgba(75, 192, 192, 0.8)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
